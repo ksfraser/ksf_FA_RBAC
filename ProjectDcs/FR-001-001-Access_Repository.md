@@ -35,3 +35,8 @@ The system shall provide a repository layer for managing access control, includi
 ## Dependencies
 - ksf_FA_HRM module for position/team data
 - `ksfraser/rbac` library service layer for capability evaluation
+
+## Relationships
+
+**Use Cases:** `ksf_FA_RBAC/ProjectDcs/UC-001-Add_Access_Rule.md`
+**Tests:** UAT-001

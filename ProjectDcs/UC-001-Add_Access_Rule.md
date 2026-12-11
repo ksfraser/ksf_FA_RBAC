@@ -1,5 +1,7 @@
 # UC-001-Add Access Rule
 
+@BABOK Related: UC-001, BR-001, FR-001-001, FR-001-002, FR-001-003
+
 **Module**: ksf_FA_RBAC  
 **Priority**: High  
 **Status**: Draft  
@@ -49,3 +51,10 @@ System Administrator
 - BR-001-Access Control
 - FR-001-001-Access_Repository.md
 - FR-001-002-Access_Control_UI.md
+
+## Relationships
+
+**Parent:** `ksf_FA_RBAC/ProjectDcs/BR-001-Access_Control.md`
+**Children:** _none_
+**Requirements covered:** BR-001, FR-001-001, FR-001-002, FR-001-003
+**Tests:** UAT-001, UAT-002, UAT-003

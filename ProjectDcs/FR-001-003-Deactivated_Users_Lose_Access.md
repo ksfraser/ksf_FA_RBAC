@@ -29,3 +29,8 @@ A deactivated FA user shall lose all RBAC access **immediately**. Deactivation m
 - BR-001-Access Control
 - FR-001-001-Access_Repository.md
 - Library: FR-037, FR-038, FR-042
+
+## Relationships
+
+**Use Cases:** `ksf_FA_RBAC/ProjectDcs/UC-001-Add_Access_Rule.md`
+**Tests:** UAT-003

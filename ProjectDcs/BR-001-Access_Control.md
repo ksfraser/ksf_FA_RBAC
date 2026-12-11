@@ -42,3 +42,8 @@ The module answers *"what access level for entity (team/role/person/...)"* to ca
 - Focus is solely on access control and permission enforcement
 - Works with the HRM module to map positions to roles
 - Integrates with the `ksfraser/rbac` library for capability and access-level evaluation
+
+## Relationships
+
+**Use Cases:** `ksf_FA_RBAC/ProjectDcs/UC-001-Add_Access_Rule.md`
+**Tests:** UAT-001, UAT-002, UAT-003

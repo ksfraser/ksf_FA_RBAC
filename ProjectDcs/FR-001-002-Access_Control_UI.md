@@ -30,3 +30,8 @@ The system shall provide a user interface for managing access control and viewin
 ## Dependencies
 - ksf_FA_HRM module for position/team data
 - `ksfraser/rbac` library service layer for capability and access-level evaluation
+
+## Relationships
+
+**Use Cases:** `ksf_FA_RBAC/ProjectDcs/UC-001-Add_Access_Rule.md`
+**Tests:** UAT-002
