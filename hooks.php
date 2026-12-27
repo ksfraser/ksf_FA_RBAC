@@ -248,11 +248,12 @@ class hooks_ksf_FA_RBAC extends hooks {
             $this->emitUserProvisioned((int) $user->user, (string) $user->email);
         } catch (\Exception $e) {
             if (function_exists('hook_invoke_all')) {
-                hook_invoke_all('ksf_log', [
+                $payload = [
                     'module' => $this->module_name,
                     'level' => 'error',
                     'message' => 'RBAC user provisioning failed: ' . $e->getMessage(),
-                ]);
+                ];
+                hook_invoke_all('ksf_log', $payload);
             }
         }
     }
@@ -434,11 +435,12 @@ class hooks_ksf_FA_RBAC extends hooks {
             return null;
         } catch (\Exception $e) {
             if (function_exists('hook_invoke_all')) {
-                hook_invoke_all('ksf_log', [
+                $payload = [
                     'module' => $this->module_name,
                     'level' => 'error',
                     'message' => 'KSF RBAC: authorize check failed: ' . $e->getMessage(),
-                ]);
+                ];
+                hook_invoke_all('ksf_log', $payload);
             }
             return null;
         }
@@ -576,11 +578,12 @@ class hooks_ksf_FA_RBAC extends hooks {
             return null;
         } catch (\Exception $e) {
             if (function_exists('hook_invoke_all')) {
-                hook_invoke_all('ksf_log', [
+                $payload = [
                     'module' => $this->module_name,
                     'level' => 'error',
                     'message' => 'KSF RBAC: filterRecordList failed: ' . $e->getMessage(),
-                ]);
+                ];
+                hook_invoke_all('ksf_log', $payload);
             }
             return null;
         }
