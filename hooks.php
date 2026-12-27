@@ -95,6 +95,7 @@ class hooks_ksf_FA_RBAC extends hooks {
             $updates = array(
                 'install.sql'           => array($this->module_name),
                 'retag_contact_types.sql' => array('ksf_contact_types'),
+                'rbac_area_grants.sql'  => array('rbac_area_grants', 'role_id'),
             );
             $ok = $this->update_databases($company, $updates, $check_only);
         } else {
@@ -102,10 +103,68 @@ class hooks_ksf_FA_RBAC extends hooks {
         }
 
         if (!$check_only && $ok) {
+            $this->rebuildAreaGrants();
             $this->register_contact_types();
         }
 
         return $ok;
+    }
+
+    /**
+     * Rebuild self-contained area grants on installation (no native ACL writes).
+     *
+     * @return void
+     *
+     * @since 1.0.0
+     */
+    private function rebuildAreaGrants(): void {
+        $installer = dirname(__FILE__) . '/src/Ksfraser/FrontAccounting/Rbac/Installer/AreaGrantInstaller.php';
+        if (!class_exists('\\Ksfraser\\FrontAccounting\\Rbac\\Installer\\AreaGrantInstaller')) {
+            if (!file_exists($installer)) {
+                return;
+            }
+            require_once $installer;
+        }
+
+        try {
+            $count = \Ksfraser\FrontAccounting\Rbac\Installer\AreaGrantInstaller::rebuild();
+            if (function_exists('hook_invoke_all')) {
+                $payload = array(
+                    'module'  => $this->module_name,
+                    'level'   => 'info',
+                    'message' => 'RBAC area grants rebuilt',
+                    'context' => array('grants' => $count),
+                );
+                hook_invoke_all('ksf_log', $payload);
+            }
+        } catch (\Exception $e) {
+            return;
+        }
+    }
+
+    /**
+     * Respond to rbac_has_area queries from other modules using self-contained grants.
+     *
+     * @param array &$data { role_id: int, area_value: int }
+     * @param array|null $opts Reserved
+     * @return bool|null
+     *
+     * @since 1.0.0
+     */
+    function rbac_has_area(&$data, $opts = null) {
+        $roleId = isset($data['role_id']) ? (int) $data['role_id'] : 0;
+        $areaValue = isset($data['area_value']) ? (int) $data['area_value'] : 0;
+        if ($roleId <= 0 || $areaValue <= 0) {
+            return null;
+        }
+        $installer = dirname(__FILE__) . '/src/Ksfraser/FrontAccounting/Rbac/Installer/AreaGrantInstaller.php';
+        if (!class_exists('\\Ksfraser\\FrontAccounting\\Rbac\\Installer\\AreaGrantInstaller')) {
+            if (!file_exists($installer)) {
+                return null;
+            }
+            require_once $installer;
+        }
+        return \Ksfraser\FrontAccounting\Rbac\Installer\AreaGrantInstaller::hasGrant($roleId, $areaValue);
     }
 
     /**
@@ -188,7 +247,13 @@ class hooks_ksf_FA_RBAC extends hooks {
 
             $this->emitUserProvisioned((int) $user->user, (string) $user->email);
         } catch (\Exception $e) {
-            error_log('RBAC user provisioning failed: ' . $e->getMessage());
+            if (function_exists('hook_invoke_all')) {
+                hook_invoke_all('ksf_log', [
+                    'module' => $this->module_name,
+                    'level' => 'error',
+                    'message' => 'RBAC user provisioning failed: ' . $e->getMessage(),
+                ]);
+            }
         }
     }
 
@@ -368,7 +433,13 @@ class hooks_ksf_FA_RBAC extends hooks {
 
             return null;
         } catch (\Exception $e) {
-            error_log('KSF RBAC: authorize check failed: ' . $e->getMessage());
+            if (function_exists('hook_invoke_all')) {
+                hook_invoke_all('ksf_log', [
+                    'module' => $this->module_name,
+                    'level' => 'error',
+                    'message' => 'KSF RBAC: authorize check failed: ' . $e->getMessage(),
+                ]);
+            }
             return null;
         }
     }
@@ -504,7 +575,13 @@ class hooks_ksf_FA_RBAC extends hooks {
 
             return null;
         } catch (\Exception $e) {
-            error_log('KSF RBAC: filterRecordList failed: ' . $e->getMessage());
+            if (function_exists('hook_invoke_all')) {
+                hook_invoke_all('ksf_log', [
+                    'module' => $this->module_name,
+                    'level' => 'error',
+                    'message' => 'KSF RBAC: filterRecordList failed: ' . $e->getMessage(),
+                ]);
+            }
             return null;
         }
     }
